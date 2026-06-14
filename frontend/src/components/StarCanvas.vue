@@ -1,5 +1,6 @@
 <template>
-  <canvas ref="canvasRef" class="w-full h-full bg-black cursor-crosshair"
+  <canvas ref="canvasRef" class="w-full h-full cursor-crosshair transition-colors duration-300"
+    :style="{ backgroundColor: store.themeColors.canvasBg }"
     @click="onClick" @wheel.prevent="onWheel" />
 </template>
 
@@ -19,16 +20,17 @@ function draw() {
   const h = canvas.height = canvas.offsetHeight * 2
   const cx = w / 2, cy = h / 2
   const scale = Math.min(w, h) * store.zoom
+  const colors = store.themeColors
 
   // background
-  ctx.fillStyle = '#000814'
+  ctx.fillStyle = colors.canvasBg
   ctx.fillRect(0, 0, w, h)
 
   // random background stars
   const rng = (seed: number) => { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647 } }
   const r = rng(42)
   for (let i = 0; i < 300; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${r() * 0.4})`
+    ctx.fillStyle = colors.starDim.replace(/[\d.]+\)$/, `${r() * 0.4})`)
     ctx.beginPath()
     ctx.arc(r() * w, r() * h, r() * 1.5, 0, Math.PI * 2)
     ctx.fill()
@@ -36,7 +38,7 @@ function draw() {
 
   // grid
   if (store.showGrid) {
-    ctx.strokeStyle = 'rgba(100,100,200,0.15)'
+    ctx.strokeStyle = colors.grid
     ctx.lineWidth = 1
     for (let dec = -60; dec <= 60; dec += 30) {
       ctx.beginPath()
@@ -60,7 +62,7 @@ function draw() {
 
   // constellation lines
   if (store.showConstLines) {
-    ctx.strokeStyle = 'rgba(100,180,255,0.4)'
+    ctx.strokeStyle = colors.constLine
     ctx.lineWidth = 1.5
     for (const c of store.CONSTELLATIONS) {
       for (const [i, j] of c.lines) {
@@ -100,14 +102,14 @@ function draw() {
 
     // label
     if (store.showLabels && star.mag < 2.5) {
-      ctx.fillStyle = 'rgba(200,200,255,0.7)'
+      ctx.fillStyle = colors.label
       ctx.font = `${10 * store.zoom}px system-ui`
       ctx.fillText(star.name, x + radius + 4, y + 4)
     }
   }
 
   // horizon
-  ctx.strokeStyle = 'rgba(0,200,100,0.3)'
+  ctx.strokeStyle = colors.horizon
   ctx.lineWidth = 2
   ctx.beginPath()
   for (let az = 0; az <= 360; az += 5) {
@@ -122,7 +124,7 @@ function draw() {
 
   // constellation labels
   if (store.showLabels) {
-    ctx.fillStyle = 'rgba(100,180,255,0.8)'
+    ctx.fillStyle = colors.constLabel
     ctx.font = `bold ${12 * store.zoom}px system-ui`
     for (const c of store.CONSTELLATIONS) {
       const midStar = store.STARS[c.stars[0]]

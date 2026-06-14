@@ -3,6 +3,63 @@ import { defineStore } from 'pinia'
 import { STARS, CONSTELLATIONS } from '../data/stars'
 import type { Star } from '../types'
 
+export type ThemeMode = 'default' | 'eye-care'
+
+export interface ThemeColors {
+  sidebarBg: string
+  sidebarSurface: string
+  sidebarSurfaceHover: string
+  textPrimary: string
+  textSecondary: string
+  textMuted: string
+  accent: string
+  accentSecondary: string
+  canvasBg: string
+  starDim: string
+  grid: string
+  constLine: string
+  horizon: string
+  label: string
+  constLabel: string
+}
+
+const THEMES: Record<ThemeMode, ThemeColors> = {
+  default: {
+    sidebarBg: '#111827',
+    sidebarSurface: '#1f2937',
+    sidebarSurfaceHover: '#374151',
+    textPrimary: '#ffffff',
+    textSecondary: '#d1d5db',
+    textMuted: '#9ca3af',
+    accent: '#60a5fa',
+    accentSecondary: '#fbbf24',
+    canvasBg: '#000814',
+    starDim: 'rgba(255,255,255,0.4)',
+    grid: 'rgba(100,100,200,0.15)',
+    constLine: 'rgba(100,180,255,0.4)',
+    horizon: 'rgba(0,200,100,0.3)',
+    label: 'rgba(200,200,255,0.7)',
+    constLabel: 'rgba(100,180,255,0.8)'
+  },
+  'eye-care': {
+    sidebarBg: '#1a1a2e',
+    sidebarSurface: '#252542',
+    sidebarSurfaceHover: '#30305a',
+    textPrimary: '#c9c9d4',
+    textSecondary: '#a8a8b8',
+    textMuted: '#7a7a8a',
+    accent: '#8ab4f8',
+    accentSecondary: '#f0c674',
+    canvasBg: '#0f0f1a',
+    starDim: 'rgba(180,180,200,0.35)',
+    grid: 'rgba(120,120,180,0.12)',
+    constLine: 'rgba(130,160,220,0.35)',
+    horizon: 'rgba(80,180,140,0.25)',
+    label: 'rgba(170,170,210,0.65)',
+    constLabel: 'rgba(130,160,220,0.75)'
+  }
+}
+
 export const useSkyStore = defineStore('sky', () => {
   const viewDate = ref(new Date())
   const zoom = ref(1.0)
@@ -14,6 +71,13 @@ export const useSkyStore = defineStore('sky', () => {
   const selectedStar = ref<Star | null>(null)
   const searchQuery = ref('')
   const latitude = ref(39.9) // Beijing default
+  const theme = ref<ThemeMode>('default')
+
+  const themeColors = computed(() => THEMES[theme.value])
+
+  function toggleTheme() {
+    theme.value = theme.value === 'default' ? 'eye-care' : 'default'
+  }
 
   const localSiderealTime = computed(() => {
     const d = viewDate.value
@@ -71,8 +135,8 @@ export const useSkyStore = defineStore('sky', () => {
 
   return {
     viewDate, zoom, panX, panY, showLabels, showConstLines, showGrid,
-    selectedStar, searchQuery, latitude, localSiderealTime, filteredStars,
-    projectStar, starRadius, spectralColor, selectStar,
+    selectedStar, searchQuery, latitude, theme, themeColors, localSiderealTime, filteredStars,
+    projectStar, starRadius, spectralColor, selectStar, toggleTheme,
     STARS, CONSTELLATIONS
   }
 })
